@@ -1,0 +1,90 @@
+@import "@xyflow/react/dist/style.css";
+
+@keyframes c7n-dash {
+  to { stroke-dashoffset: -24; }
+}
+@keyframes c7n-pulse {
+  0%, 100% { box-shadow: var(--shadow-card), 0 0 0 0 color-mix(in oklab, var(--running) 40%, transparent); }
+  50% { box-shadow: var(--shadow-card), 0 0 0 8px color-mix(in oklab, var(--running) 0%, transparent); }
+}
+
+/* ---------- React Flow ---------- */
+.react-flow,
+.react-flow.light,
+.react-flow.dark {
+  --xy-background-color: var(--canvas);
+  --xy-background-color-default: var(--canvas);
+  --xy-background-pattern-dots-color-default: var(--canvas-dot);
+  --xy-edge-stroke: var(--edge);
+  --xy-edge-stroke-default: var(--edge);
+  --xy-edge-stroke-selected: var(--ring);
+  --xy-edge-stroke-selected-default: var(--ring);
+  --xy-connectionline-stroke: var(--ring);
+  --xy-connectionline-stroke-default: var(--ring);
+  --xy-selection-background-color: color-mix(in oklab, var(--ring) 9%, transparent);
+  --xy-selection-background-color-default: color-mix(in oklab, var(--ring) 9%, transparent);
+  --xy-selection-border: 1px solid color-mix(in oklab, var(--ring) 60%, transparent);
+  --xy-selection-border-default: 1px solid color-mix(in oklab, var(--ring) 60%, transparent);
+  --xy-attribution-background-color: transparent;
+  --xy-attribution-background-color-default: transparent;
+}
+.react-flow__attribution {
+  font-size: 9px;
+  opacity: 0.45;
+}
+.react-flow__node {
+  /* a seleção é desenhada pelo próprio card */
+  outline: none !important;
+}
+.react-flow__connection-path {
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Portas: pequenas e discretas, mas com alvo de clique generoso (o ::after amplia a área). */
+.react-flow__handle {
+  width: 12px;
+  height: 12px;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 999px;
+  border: 2px solid var(--edge);
+  background: var(--card);
+  transition: transform 0.18s var(--ease-spring), background-color 0.15s, border-color 0.15s;
+}
+.react-flow__handle::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 999px;
+}
+.react-flow__handle:hover,
+.react-flow__handle.connectingfrom,
+.react-flow__handle.connectingto {
+  transform: translate(var(--tx, 0), var(--ty, 0)) scale(1.35);
+  border-color: var(--ring);
+  background: var(--ring);
+}
+.react-flow__handle-left { --tx: -50%; --ty: -50%; }
+.react-flow__handle-right { --tx: 50%; --ty: -50%; }
+.react-flow__handle.valid { border-color: var(--success); background: var(--success); }
+
+/* Conexões: finas e neutras; vermelho é reservado a erro */
+.c7n-edge {
+  stroke: var(--edge);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  fill: none;
+  transition: stroke 0.15s;
+}
+.react-flow__edge:hover .c7n-edge { stroke: var(--muted-foreground); }
+.c7n-edge-traversed { stroke: var(--muted-foreground); }
+.react-flow__edge.selected .c7n-edge { stroke: var(--ring); stroke-width: 2.25; }
+.c7n-edge-active {
+  stroke: var(--ring);
+  stroke-dasharray: 6 6;
+  animation: c7n-dash 0.6s linear infinite;
+}
+.c7n-node-running {
+  animation: c7n-pulse 1.5s ease-out infinite;
+}

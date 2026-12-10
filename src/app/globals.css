@@ -1,0 +1,178 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Linguagem visual: calma, content-first. O canvas é o protagonista; o resto "recua"
+  (vidro translúcido, campos preenchidos em vez de contornos, um único acento azul).
+*/
+:root {
+  --radius: 0.75rem;
+  --background: #f5f5f7;
+  --foreground: #1d1d1f;
+  --card: #ffffff;
+  --card-foreground: #1d1d1f;
+  --popover: #ffffff;
+  --popover-foreground: #1d1d1f;
+  --primary: #0071e3;
+  --primary-foreground: #ffffff;
+  --secondary: rgb(120 120 128 / 0.12);
+  --secondary-foreground: #1d1d1f;
+  --muted: rgb(120 120 128 / 0.08);
+  --muted-foreground: #6e6e73;
+  --accent: rgb(120 120 128 / 0.12);
+  --accent-foreground: #1d1d1f;
+  --destructive: #ff3b30;
+  --border: rgb(0 0 0 / 0.08);
+  --input: rgb(120 120 128 / 0.12);
+  --ring: #0071e3;
+  --canvas: #fbfbfd;
+  --canvas-dot: rgb(0 0 0 / 0.16);
+  --edge: #b2b2b8;
+  --success: #34c759;
+  --warning: #ff9f0a;
+  --running: #0071e3;
+  --glass: rgb(255 255 255 / 0.72);
+  --shadow-card: 0 0 0 0.5px rgb(0 0 0 / 0.07), 0 1px 2px rgb(0 0 0 / 0.05), 0 6px 18px rgb(0 0 0 / 0.06);
+  --shadow-card-hover: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 2px 4px rgb(0 0 0 / 0.06), 0 10px 28px rgb(0 0 0 / 0.1);
+  --shadow-float: 0 0 0 0.5px rgb(0 0 0 / 0.1), 0 10px 36px rgb(0 0 0 / 0.14);
+
+  --node-trigger: #ff9f0a;
+  --node-http: #5e5ce6;
+  --node-set: #30b0c7;
+  --node-if: #bf5af2;
+  --node-other: #8e8e93;
+
+  --json-string: #1f8a3b;
+  --json-number: #0a64c8;
+  --json-bool: #c2540a;
+}
+
+.dark {
+  --background: #111113;
+  --foreground: #f5f5f7;
+  --card: #1c1c1e;
+  --card-foreground: #f5f5f7;
+  --popover: #2c2c2e;
+  --popover-foreground: #f5f5f7;
+  --primary: #0a84ff;
+  --primary-foreground: #ffffff;
+  --secondary: rgb(120 120 128 / 0.24);
+  --secondary-foreground: #f5f5f7;
+  --muted: rgb(120 120 128 / 0.16);
+  --muted-foreground: #98989f;
+  --accent: rgb(120 120 128 / 0.24);
+  --accent-foreground: #f5f5f7;
+  --destructive: #ff453a;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(120 120 128 / 0.24);
+  --ring: #0a84ff;
+  --canvas: #0c0c0e;
+  --canvas-dot: rgb(255 255 255 / 0.15);
+  --edge: #5a5a60;
+  --success: #30d158;
+  --warning: #ff9f0a;
+  --running: #0a84ff;
+  --glass: rgb(28 28 30 / 0.72);
+  --shadow-card: 0 0 0 0.5px rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 18px rgb(0 0 0 / 0.35);
+  --shadow-card-hover: 0 0 0 0.5px rgb(255 255 255 / 0.12), 0 2px 4px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.5);
+  --shadow-float: 0 0 0 0.5px rgb(255 255 255 / 0.12), 0 10px 36px rgb(0 0 0 / 0.55);
+
+  --json-string: #5dd17b;
+  --json-number: #64b5ff;
+  --json-bool: #ffb067;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-running: var(--running);
+  --color-edge-line: var(--edge);
+  /* SF Pro nos dispositivos Apple; Inter nos demais */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter Variable", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "IBM Plex Mono", Menlo, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@utility glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 14px;
+    letter-spacing: -0.003em;
+    text-rendering: optimizeLegibility;
+  }
+  :focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--ring) 70%, transparent);
+    outline-offset: 2px;
+  }
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+  input[type="number"]::-webkit-inner-spin-button {
+    opacity: 0.4;
+  }
+}
+
+@keyframes c7n-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes c7n-pop {
+  from { opacity: 0; scale: 0.96; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes c7n-rise {
+  from { opacity: 0; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

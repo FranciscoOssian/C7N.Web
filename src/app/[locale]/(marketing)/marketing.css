@@ -1,0 +1,402 @@
+/*
+  Landing pública do C7N: camada de apresentação isolada do web app.
+  Compartilha apenas identidade de marca (tokens de cor/tipografia de globals.css e o Logo).
+  Nenhum componente de `ui/*`, nenhum estilo do React Flow e nenhum store do app entram aqui.
+*/
+html:has(.c7n-marketing-shell) {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.c7n-marketing-shell) {
+    scroll-behavior: auto;
+  }
+}
+
+.c7n-marketing-shell {
+  --m-ink: var(--foreground);
+  --m-soft: var(--muted-foreground);
+  --m-line: var(--border);
+  --m-glow-a: color-mix(in oklab, var(--primary) 20%, transparent);
+  --m-glow-b: color-mix(in oklab, var(--node-if) 16%, transparent);
+  --m-glow-c: color-mix(in oklab, var(--node-trigger) 14%, transparent);
+  --m-frame-bg: color-mix(in oklab, var(--card) 72%, transparent);
+  --m-frame-hi: rgb(255 255 255 / 0.9);
+  --m-frame-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 30px 80px -30px rgb(30 40 90 / 0.28),
+    0 10px 30px -12px rgb(0 0 0 / 0.1);
+  position: relative;
+  min-height: 100dvh;
+  background: var(--canvas);
+  color: var(--m-ink);
+  font-family: "Inter Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: clip;
+}
+.dark .c7n-marketing-shell {
+  --m-glow-a: color-mix(in oklab, var(--primary) 34%, transparent);
+  --m-glow-b: color-mix(in oklab, var(--node-if) 26%, transparent);
+  --m-glow-c: color-mix(in oklab, var(--node-trigger) 16%, transparent);
+  --m-frame-bg: color-mix(in oklab, var(--card) 62%, transparent);
+  --m-frame-hi: rgb(255 255 255 / 0.16);
+  --m-frame-shadow: 0 1px 0 rgb(255 255 255 / 0.07) inset, 0 0 0 0.5px rgb(255 255 255 / 0.08),
+    0 40px 90px -30px rgb(0 0 0 / 0.85), 0 0 120px -40px color-mix(in oklab, var(--primary) 45%, transparent);
+}
+
+/* Aurora: três manchas de luz com as cores dos nós, fixas (sem animação, custo zero de GPU) */
+.m-aurora {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 980px;
+  pointer-events: none;
+  background:
+    radial-gradient(46rem 28rem at 12% 2%, var(--m-glow-b), transparent 70%),
+    radial-gradient(54rem 30rem at 82% -4%, var(--m-glow-a), transparent 68%),
+    radial-gradient(40rem 22rem at 55% 34%, var(--m-glow-c), transparent 72%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+/* Moldura de vidro do palco e do laboratório */
+.m-frame {
+  position: relative;
+  border-radius: 28px;
+  background: var(--m-frame-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  box-shadow: var(--m-frame-shadow);
+}
+.m-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0 12% auto 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--m-frame-hi), transparent);
+  pointer-events: none;
+}
+
+.m-dots {
+  background-image: radial-gradient(circle at 1px 1px, var(--canvas-dot) 1.2px, transparent 1.6px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, #000 55%, transparent 100%);
+}
+
+/* Header */
+.m-header {
+  background: color-mix(in oklab, var(--canvas) 72%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  box-shadow: 0 1px 0 var(--m-line);
+}
+
+/* Tipografia de apresentação */
+.m-display {
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.m-h2 {
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.m-lede {
+  text-wrap: pretty;
+}
+.m-code {
+  font-family: ui-monospace, "SF Mono", "IBM Plex Mono", Menlo, monospace;
+  font-size: 12.5px;
+  letter-spacing: 0;
+}
+
+/* Botões da landing (não reutilizam ui/button) */
+.m-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  transition: transform 0.18s var(--ease-spring), background-color 0.18s, box-shadow 0.18s, opacity 0.18s;
+  white-space: nowrap;
+}
+.m-btn:active {
+  transform: scale(0.97);
+}
+.m-btn-primary {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 82%, white), var(--primary));
+  color: var(--primary-foreground);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 8px 24px -8px color-mix(in oklab, var(--primary) 70%, transparent),
+    0 0 0 0.5px color-mix(in oklab, var(--primary) 80%, black);
+}
+.m-btn-primary:hover {
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 12px 30px -8px color-mix(in oklab, var(--primary) 85%, transparent),
+    0 0 0 0.5px color-mix(in oklab, var(--primary) 80%, black);
+}
+.m-btn-ghost {
+  background: var(--secondary);
+  color: var(--m-ink);
+}
+.m-btn-ghost:hover {
+  background: color-mix(in oklab, var(--secondary) 160%, transparent);
+}
+.m-btn-sm {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 13.5px;
+}
+
+/* Segmentado (políticas) */
+.m-seg {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 14px;
+  background: var(--secondary);
+}
+.m-seg button {
+  position: relative;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  font-weight: 560;
+  color: var(--m-soft);
+  transition: color 0.18s, background-color 0.18s, box-shadow 0.18s;
+}
+.m-seg button[aria-checked="true"] {
+  background: var(--card);
+  color: var(--m-ink);
+  box-shadow: var(--shadow-card);
+}
+
+/* Nó (anatomia do produto: squircle de ícone, selo de status, formas de porta lógica) */
+.m-node {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px 12px 12px;
+  background: var(--card);
+  color: var(--card-foreground);
+  text-align: left;
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.25s var(--ease-spring), transform 0.25s var(--ease-spring);
+}
+.m-node[data-shape="trigger"] {
+  border-top-left-radius: 40px;
+  border-bottom-left-radius: 40px;
+}
+.m-node[data-shape="if"] {
+  border-top-right-radius: 34px;
+  border-bottom-right-radius: 34px;
+}
+.m-node:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+.m-node[data-selected="true"] {
+  box-shadow: var(--shadow-card), 0 0 0 2px var(--primary);
+}
+.m-node[data-status="running"] {
+  box-shadow: var(--shadow-card), 0 0 0 2px color-mix(in oklab, var(--primary) 60%, transparent);
+  animation: m-pulse 1.4s ease-in-out infinite;
+}
+.m-node[data-status="completed"] {
+  box-shadow: var(--shadow-card), 0 0 0 1px color-mix(in oklab, var(--success) 55%, transparent);
+}
+.m-node[data-status="completed"][data-selected="true"] {
+  box-shadow: var(--shadow-card), 0 0 0 2px var(--primary);
+}
+.m-node[data-flash="warn"] {
+  box-shadow: var(--shadow-card), 0 0 0 2px color-mix(in oklab, var(--warning) 80%, transparent);
+}
+
+.m-tile {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #fff;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 1px 2px rgb(0 0 0 / 0.25);
+}
+.m-tile[data-size="sm"] {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+
+.m-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--card);
+  animation: m-pop 0.25s var(--ease-spring);
+}
+
+.m-port {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 0 0 2px var(--edge);
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+.m-port[data-on="true"] {
+  box-shadow: 0 0 0 2px var(--primary);
+  background: color-mix(in oklab, var(--primary) 30%, var(--card));
+}
+
+.m-spin {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1.6px solid rgb(255 255 255 / 0.4);
+  border-top-color: #fff;
+  animation: m-rot 0.8s linear infinite;
+}
+
+.m-edge-dash {
+  stroke-dasharray: 6 6;
+  animation: m-dash 0.9s linear infinite;
+}
+
+.m-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-family: ui-monospace, "SF Mono", "IBM Plex Mono", Menlo, monospace;
+  font-size: 11px;
+  background: var(--secondary);
+  color: var(--m-soft);
+  transition: background-color 0.3s, color 0.3s;
+  white-space: nowrap;
+}
+.m-pill[data-state="ok"] {
+  background: color-mix(in oklab, var(--success) 18%, transparent);
+  color: color-mix(in oklab, var(--success) 78%, var(--m-ink));
+}
+.m-pill[data-state="miss"] {
+  background: color-mix(in oklab, var(--warning) 20%, transparent);
+  color: color-mix(in oklab, var(--warning) 70%, var(--m-ink));
+}
+
+/* Listas roláveis: o scroll continua funcionando, só a barra fica oculta */
+.m-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.m-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.m-event {
+  animation: m-rise 0.3s var(--ease-spring);
+}
+
+@keyframes m-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.012);
+  }
+}
+@keyframes m-pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes m-rot {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes m-dash {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+/* Entrada orquestrada do hero (um único momento, não em cada seção) */
+.m-hero-in > * {
+  animation: m-rise 0.7s var(--ease-spring) both;
+}
+.m-hero-in > *:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.m-hero-in > *:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.m-hero-in > *:nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-hero-in > *,
+  .m-event,
+  .m-badge,
+  .m-node[data-status="running"] {
+    animation: none;
+  }
+  .m-edge-dash {
+    animation: none;
+  }
+}
+
+/* Nó compacto (grade 2x2 no celular) */
+.m-node[data-compact="true"] {
+  gap: 8px;
+  padding: 8px 8px 8px 8px;
+  border-radius: 14px;
+}
+.m-node[data-compact="true"][data-shape="trigger"] {
+  border-top-left-radius: 30px;
+  border-bottom-left-radius: 30px;
+  padding-left: 8px;
+}
+.m-node[data-compact="true"][data-shape="if"] {
+  border-top-right-radius: 28px;
+  border-bottom-right-radius: 28px;
+}
+
+/* Bordas suaves nas listas rolantes (o conteúdo em repouso fica fora da faixa do fade) */
+.m-fade {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+}

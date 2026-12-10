@@ -1,0 +1,969 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "C7N.Api | v1",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5195/"
+    }
+  ],
+  "paths": {
+    "/workflows/{id}/execute": {
+      "post": {
+        "tags": [
+          "Workflows"
+        ],
+        "summary": "Start an asynchronous workflow execution",
+        "description": "Starts execution in the background and immediately returns `202 Accepted` with `{ \"executionId\": \"string\" }`.\nUse the returned `executionId` to subscribe to `GET /executions/{id}/events` (SSE) and/or fetch `GET /executions/{id}` for the full snapshot.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecuteWorkflowResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/workflows": {
+      "post": {
+        "tags": [
+          "Workflows"
+        ],
+        "summary": "Create a new workflow",
+        "description": "Workflow engine rules:\n- Every workflow must include a `ManualTriggerNode` as its entry point.\n- `Connection.sourceOutputId` must match one of the source node's `outputs` (`\"main\"`, `\"true\"`, `\"false\"`). `targetInputId` is `\"main\"`.\n- Node parameters (URLs, headers, queryParameters, body, SetNode values, IfNode leftValue/rightValue) support template placeholders using `<< path.to.field >>` (e.g. `<< body.userId >>`) resolved against merged incoming node outputs.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Workflow"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workflow"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Workflows"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkflowSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/{id}": {
+      "delete": {
+        "tags": [
+          "Workflows"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Workflows"
+        ],
+        "summary": "Update an existing workflow",
+        "description": "Body workflow must match the {id} path parameter (returns 400 otherwise).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Workflow"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workflow"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Workflows"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workflow"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/nodes": {
+      "get": {
+        "tags": [
+          "Nodes"
+        ],
+        "description": "Returns metadata for building the visual node palette, inspector forms, and output handles:\n- `outputs`: output handle IDs to render on the node (e.g., `[\"main\"]` or `[\"true\", \"false\"]` for `IfNode`), used as `Connection.sourceOutputId`.\n- When `parameters[].type` is `\"Options\"`, populate the select dropdown from `parameters[].options`.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NodeDefinition"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/executions/{id}": {
+      "get": {
+        "tags": [
+          "Executions"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowExecutionSnapshot"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Executions"
+        ],
+        "summary": "Delete an execution snapshot",
+        "description": "Returns 409 Conflict if the execution is still active; cancel it via POST /executions/{id}/cancel first.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/executions": {
+      "get": {
+        "tags": [
+          "Executions"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/executions/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Executions"
+        ],
+        "summary": "Cancel an active execution",
+        "description": "Requests cooperative cancellation and returns 202 Accepted. Returns 409 Conflict if the execution has already finished.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/executions/{id}/events": {
+      "get": {
+        "tags": [
+          "Executions"
+        ],
+        "description": "     Server-Sent Events (EventSource) stream for live execution updates.\n     Each SSE message uses `ExecutionEventType` as the `event` name (listen with `addEventListener`) and sends the unwrapped payload directly in `data`:\n     - `NodeRunning`, `NodeCompleted`, `NodeFailed`, `NodeCancelled` -> `NodeEventPayload`\n     - `WorkflowRunning`, `WorkflowCompleted`, `WorkflowFailed`, `WorkflowCancelled` -> `WorkflowEventPayload`\n     Important for clients:\n     - Fast nodes may complete before SSE connects; open the EventSource and also fetch `GET /executions/{id}` to sync the full snapshot.\n     - Call `eventSource.close()` when receiving `WorkflowCompleted`, `WorkflowFailed`, or `WorkflowCancelled` so the browser does not auto-reconnect.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionEvent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Connection": {
+        "required": [
+          "sourceNodeId",
+          "sourceOutputId",
+          "targetNodeId",
+          "targetInputId"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceNodeId": {
+            "type": "string"
+          },
+          "sourceOutputId": {
+            "type": "string"
+          },
+          "targetNodeId": {
+            "type": "string"
+          },
+          "targetInputId": {
+            "type": "string"
+          }
+        }
+      },
+      "ExecuteWorkflowResponse": {
+        "required": [
+          "executionId"
+        ],
+        "type": "object",
+        "properties": {
+          "executionId": {
+            "type": "string"
+          }
+        }
+      },
+      "ExecutionEvent": {
+        "required": [
+          "eventType",
+          "payload"
+        ],
+        "type": "object",
+        "properties": {
+          "eventType": {
+            "$ref": "#/components/schemas/ExecutionEventType"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/ExecutionEventPayload"
+          }
+        }
+      },
+      "ExecutionEventPayload": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ExecutionEventPayloadNodeEventPayload"
+          },
+          {
+            "$ref": "#/components/schemas/ExecutionEventPayloadWorkflowEventPayload"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "NodeEventPayload": "#/components/schemas/ExecutionEventPayloadNodeEventPayload",
+            "WorkflowEventPayload": "#/components/schemas/ExecutionEventPayloadWorkflowEventPayload"
+          }
+        }
+      },
+      "ExecutionEventPayloadNodeEventPayload": {
+        "required": [
+          "nodeId",
+          "node"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "NodeEventPayload"
+            ],
+            "type": "string"
+          },
+          "nodeId": {
+            "type": "string"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NodeExecutionSnapshot"
+          }
+        }
+      },
+      "ExecutionEventPayloadWorkflowEventPayload": {
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "WorkflowEventPayload"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkflowExecutionStatus"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ExecutionEventType": {
+        "enum": [
+          "WorkflowRunning",
+          "NodeRunning",
+          "NodeCompleted",
+          "NodeFailed",
+          "WorkflowCompleted",
+          "WorkflowFailed",
+          "NodeCancelled",
+          "WorkflowCancelled"
+        ]
+      },
+      "HttpRequestMethods": {
+        "enum": [
+          "GET",
+          "POST",
+          "PUT",
+          "DELETE"
+        ],
+        "default": "GET"
+      },
+      "HttpRequestNodeParams": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "method": {
+            "$ref": "#/components/schemas/HttpRequestMethods"
+          },
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "headers": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "queryParameters": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "body": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "timeout": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 30
+          }
+        }
+      },
+      "IfComparisonOperator": {
+        "enum": [
+          "Equals",
+          "NotEquals",
+          "GreaterThan",
+          "LessThan",
+          "Contains"
+        ],
+        "default": "Equals"
+      },
+      "IfNodeParams": {
+        "type": "object",
+        "properties": {
+          "leftValue": {},
+          "operator": {
+            "$ref": "#/components/schemas/IfComparisonOperator"
+          },
+          "rightValue": {}
+        }
+      },
+      "ManualTriggerNodeParams": {
+        "type": "object"
+      },
+      "Node": {
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/NodeHttpRequestNode"
+          },
+          {
+            "$ref": "#/components/schemas/NodeIfNode"
+          },
+          {
+            "$ref": "#/components/schemas/NodeSetNode"
+          },
+          {
+            "$ref": "#/components/schemas/NodeManualTriggerNode"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "HttpRequestNode": "#/components/schemas/NodeHttpRequestNode",
+            "IfNode": "#/components/schemas/NodeIfNode",
+            "SetNode": "#/components/schemas/NodeSetNode",
+            "ManualTriggerNode": "#/components/schemas/NodeManualTriggerNode"
+          }
+        }
+      },
+      "NodeDefinition": {
+        "required": [
+          "type",
+          "parameters",
+          "outputs"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParameterDefinition"
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "NodeExecutionPolicy": {
+        "enum": [
+          "WaitAll",
+          "EveryToken",
+          "OnDemand"
+        ]
+      },
+      "NodeExecutionSnapshot": {
+        "required": [
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/NodeExecutionStatus"
+          },
+          "data": {
+            "type": [
+              "null",
+              "object"
+            ]
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "NodeExecutionStatus": {
+        "enum": [
+          "Pending",
+          "Ready",
+          "Running",
+          "Completed",
+          "Failed",
+          "Cancelled"
+        ]
+      },
+      "NodeHttpRequestNode": {
+        "required": [
+          "parameters",
+          "id",
+          "name"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "HttpRequestNode"
+            ],
+            "type": "string"
+          },
+          "parameters": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HttpRequestNodeParams"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "executionPolicy": {
+            "$ref": "#/components/schemas/NodeExecutionPolicy"
+          }
+        }
+      },
+      "NodeIfNode": {
+        "required": [
+          "parameters",
+          "id",
+          "name"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "IfNode"
+            ],
+            "type": "string"
+          },
+          "parameters": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IfNodeParams"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "executionPolicy": {
+            "$ref": "#/components/schemas/NodeExecutionPolicy"
+          }
+        }
+      },
+      "NodeManualTriggerNode": {
+        "required": [
+          "parameters",
+          "id",
+          "name"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "ManualTriggerNode"
+            ],
+            "type": "string"
+          },
+          "parameters": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ManualTriggerNodeParams"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "executionPolicy": {
+            "$ref": "#/components/schemas/NodeExecutionPolicy"
+          }
+        }
+      },
+      "NodeSetNode": {
+        "required": [
+          "parameters",
+          "id",
+          "name"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "SetNode"
+            ],
+            "type": "string"
+          },
+          "parameters": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SetNodeParams"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "executionPolicy": {
+            "$ref": "#/components/schemas/NodeExecutionPolicy"
+          }
+        }
+      },
+      "ParameterDefinition": {
+        "required": [
+          "name",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ParameterFieldType"
+          },
+          "options": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ParameterFieldType": {
+        "enum": [
+          "String",
+          "Number",
+          "Boolean",
+          "Options",
+          "Json"
+        ]
+      },
+      "SetNodeParams": {
+        "required": [
+          "values"
+        ],
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "object"
+          }
+        }
+      },
+      "Workflow": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            }
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Connection"
+            }
+          }
+        }
+      },
+      "WorkflowExecutionSnapshot": {
+        "required": [
+          "id",
+          "workflowId",
+          "status",
+          "nodes",
+          "startedAt",
+          "completedAt",
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "workflowId": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkflowExecutionStatus"
+          },
+          "nodes": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/NodeExecutionSnapshot"
+            }
+          },
+          "startedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "WorkflowExecutionStatus": {
+        "enum": [
+          "Pending",
+          "Running",
+          "Completed",
+          "Failed",
+          "Cancelled"
+        ]
+      },
+      "WorkflowSummary": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Workflows"
+    },
+    {
+      "name": "Nodes"
+    },
+    {
+      "name": "Executions"
+    }
+  ]
+}
