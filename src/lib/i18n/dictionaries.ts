@@ -1,5 +1,4 @@
 import type { Locale } from "./config";
-import { landingEn, landingPt } from "./landing";
 
 const en = {
   "common.cancel": "Cancel",
@@ -196,7 +195,6 @@ const en = {
   "nodedesc.HttpRequestNode": "Calls an HTTP endpoint (GET, POST, PUT, DELETE).",
   "nodedesc.SetNode": "Sets fixed or templated values in the data.",
   "nodedesc.IfNode": "Branches into true / false by comparing two values.",
-  ...landingEn,
 } as const;
 
 export type DictKey = keyof typeof en;
@@ -396,7 +394,6 @@ const ptBR: Record<DictKey, string> = {
   "nodedesc.HttpRequestNode": "Chama um endpoint HTTP (GET, POST, PUT, DELETE).",
   "nodedesc.SetNode": "Define valores fixos ou com template nos dados.",
   "nodedesc.IfNode": "Ramifica em true / false comparando dois valores.",
-  ...landingPt,
 };
 
 export const dictionaries: Record<Locale, Record<DictKey, string>> = { en, "pt-BR": ptBR };

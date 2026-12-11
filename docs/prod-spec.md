@@ -112,7 +112,6 @@ Both are in the editor's "···" menu and in the home sidebar.
 
 ## 6. Screens (what must exist)
 
-**Landing page (`/{locale}`)** — isolated public route (`(marketing)`) the public product landing (EN / PT-BR, light/dark/system theme): hero, an interactive client-side flow simulation, a "same flow, three policies" lab, differentiators, self-hosted vs. Cloud horizons (Cloud flagged as coming soon), public roadmap and license transparency (Source-Available, PolyForm Shield 1.0.0 + CLA). Primary CTA "Get Started" leads to `/{locale}/get-started` (first-steps guide: requirements, start the engine, start the editor, first flow) and the secondary CTA to the GitHub repository; the landing does not link straight into the editor. See D-34 and D-35.
 
 **Workflows list (`/{locale}/workflows`)** — collapsible translucent sidebar (logo, Workflows, theme, language, collapse). Large title and count,
 search (live filter by name), **Import JSON**, **New workflow**, an inset list of workflows (name + ID, chevron, delete on

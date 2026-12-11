@@ -61,16 +61,10 @@ try {
   check("html lang matches", (await root.$eval("html", (h) => h.lang)) === "pt-BR");
   await root.close();
 
-  // --- landing + workflows + locale switching -----------------------------------
-  const landing = await newPage(`${WEB}/en`);
-  check("landing page renders the product hero and playground", (await landing.evaluate(() => document.body.innerText)).includes("fire only when the data is ready") && !!(await landing.$("#playground")));
-  check("landing page links to /en/get-started", !!(await landing.$('a[href="/en/get-started"]')));
-  check("landing page does not link straight into the app", !(await landing.$('a[href="/en/workflows"]')));
-  await landing.close();
-
-  const started = await newPage(`${WEB}/en/get-started`);
-  check("get-started page lists the install steps", (await started.evaluate(() => document.body.innerText)).includes("dotnet run --project C7N.Api"));
-  await started.close();
+  // --- locale root + workflows + locale switching ------------------------------
+  const index = await newPage(`${WEB}/en`);
+  check("/{locale} redirects to the workflows list", index.url().endsWith("/en/workflows"), index.url());
+  await index.close();
 
   const home = await newPage(`${WEB}/en/workflows`);
   check("home lists workflows from the API", (await home.evaluate(() => document.body.innerText)).includes("Demo flow"));

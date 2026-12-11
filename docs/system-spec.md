@@ -37,13 +37,11 @@ tools/mock-api/server.mjs               fake C7N.Api (test double)
 tools/verify/{run,smoke}.mjs            browser smoke test (npm run verify)
 src/proxy.ts                            locale redirect
 src/app/layout.tsx                      root layout (<html>, <body>, ThemeProviders)
-src/app/[locale]/layout.tsx             locale layout (I18nProvider, dynamicParams), not-found
-src/app/[locale]/(marketing)/           isolated marketing layout + marketing.css + public landing (/{locale}) and get-started guide (/{locale}/get-started)
+src/app/[locale]/layout.tsx             locale layout (I18nProvider, dynamicParams), not-found; page.tsx redirects to /workflows
 src/app/[locale]/(app)/                 app layout (AppProviders + app.css), workflows/page (list), workflows/[id]/page (editor)
 src/app/globals.css                     design tokens, base styles, shared keyframes
 src/components/ui/                      button, input(+textarea,select), badge, switch, dialog, dropdown-menu, tooltip(Tip)
 src/components/common/                  logo, theme-toggle, locale-switcher, json-tree, import-dialog
-src/components/marketing/               landing-page, flow-stage, policy-lab, sections, site-header, graph/sim primitives
 src/components/home/                    home-page, app-sidebar
 src/components/editor/                  editor-page, topbar, editor-sidebar, node-palette, quick-add-dialog (Spotlight),
                                         canvas, canvas-dock, node-view, edge-view, edge-inspector, node-inspector, param-fields,
@@ -64,12 +62,11 @@ src/lib/i18n/{config,dictionaries,provider,link}
 
 ## 5. Routing and i18n
 
-- Routes: `/{locale}` (public landing in `(marketing)`), `/{locale}/workflows` (workflows list in `(app)`), `/{locale}/workflows/{id}` (editor in `(app)`). Locales: `en` (default), `pt-BR`.
+- Routes: `/{locale}` (redirects to `/{locale}/workflows`), `/{locale}/workflows` (workflows list in `(app)`), `/{locale}/workflows/{id}` (editor in `(app)`). Locales: `en` (default), `pt-BR`.
 - `src/proxy.ts` redirects any path without a locale prefix to `/{locale}/…` using cookie `NEXT_LOCALE`, else `Accept-Language`
   (`pt*` → `pt-BR`), else `en`. Matcher excludes `_next`, `api`, and paths containing a dot.
 - `src/app/layout.tsx` is the root layout (`<html>`, `<body>`, `ThemeProviders`), so client-side locale switches never unmount `next-themes` (avoiding React 19's client `<script>` error).
 - `src/app/[locale]/layout.tsx` sets `dynamicParams = false`, validates the locale with `notFound()`, and wraps children in `I18nProvider` (which syncs `document.documentElement.lang`).
-- `src/app/[locale]/(marketing)/layout.tsx` loads `marketing.css` and renders a public website layout completely isolated from the app shell, `ui/*` kit, `.glass` chrome, sidebars, stores, React Flow styles, and app providers (sharing only brand mark and base theme tokens).
 - `src/app/[locale]/(app)/layout.tsx` wraps the application routes in `AppProviders` (`QueryClientProvider`, `TooltipProvider`, `Toaster`) and loads `app.css` (React Flow styles + canvas/edge keyframes).
 - Dictionaries are **flat typed objects** in `src/lib/i18n/dictionaries.ts` (`en` is the source of the `DictKey` type; `pt-BR`
   is `Record<DictKey, string>` so a missing translation is a compile error). `t(key, vars)` interpolates `{name}`.

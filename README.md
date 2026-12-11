@@ -2,7 +2,7 @@
 
 # C7N Web
 
-**Visual workflow editor, live execution monitor, and public landing for the [C7N](https://github.com/FranciscoOssian/C7N) workflow engine.**
+**Visual workflow editor and live execution monitor for the [C7N](https://github.com/FranciscoOssian/C7N) workflow engine.**
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react)](https://react.dev/)
@@ -19,7 +19,7 @@
 **C7N Web** is the front-end client for the **C7N** workflow orchestration engine (`C7N.Engine` & `C7N.Api`). It consumes the API's OpenAPI 3.1 contract directly — all execution semantics live in the back-end, while the browser handles graph editing, node layout, and local UX state.
 
 * **Backend & Engine:** [`C7N`](https://github.com/FranciscoOssian/C7N)
-* **Visual Editor & Landing (this repo):** `C7N.Web`
+* **Visual Editor (this repo):** `C7N.Web`
 
 ---
 
@@ -32,7 +32,6 @@
   * **Parameters:** dynamic inputs, visual/raw JSON editor, template highlighting, and per-node execution policy selector (`EveryToken` default, `WaitAll`, `OnDemand`).
   * **Output:** live or historical node payload, channel, and error details.
 * **Live execution & history:** asynchronous runs with real-time SSE (`EventSource`) + snapshot sync and automatic polling fallback, cooperative cancellation (`POST /executions/{id}/cancel`), and an execution history drawer merging server runs with a local IndexedDB cache (with read-only canvas replay).
-* **Public landing & setup guide:** interactive client-side flow simulation, three-policy lab, and self-hosted quickstart at `/{locale}` and `/{locale}/get-started`.
 * **Bilingual & themed:** English (`en`, default) and Brazilian Portuguese (`pt-BR`), plus Light / Dark / System themes.
 
 ---
@@ -41,8 +40,7 @@
 
 | Route | Description |
 | :--- | :--- |
-| `/{locale}` | Public product landing page with interactive flow & policy demos |
-| `/{locale}/get-started` | Self-hosted setup guide |
+| `/{locale}` | Redirects to the workflows list |
 | `/{locale}/workflows` | Workflows list, search, JSON import, and creation |
 | `/{locale}/workflows/{id}` | Visual workflow editor and execution monitor |
 
@@ -111,12 +109,10 @@ npm run dev
 ```text
 src/
   app/[locale]/
-    (marketing)/       # Isolated public landing and get-started guide
     (app)/             # Workflows list and React Flow editor
   components/
     editor/            # Canvas, dock, node/edge views, inspector, history drawer, Spotlight
     home/              # Workflows list and sidebar
-    marketing/         # Landing sections, client-side flow & policy simulations
     common/ & ui/      # Shared components and Radix/Tailwind primitives
   stores/              # Zustand stores (editor, execution, ui)
   lib/
